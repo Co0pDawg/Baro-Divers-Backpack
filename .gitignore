@@ -1,0 +1,4 @@
+DiversBackpack/
+__pycache__/
+*.pyc
+.venv/
