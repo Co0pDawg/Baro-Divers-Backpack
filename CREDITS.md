@@ -3,11 +3,12 @@
 ## Idea
 
 The Diver's Backpack follows the idea of the Steam Workshop mod **"Backpack"** (2451803481), a
-backpack item `divers_backpack` with more slots than a toolbelt. This mod keeps its identifier so
-existing saves carry over. None of its files are included, and its art (`backpackLK.png`) is not
-used.
+backpack item `divers_backpack` with more slots than a toolbelt. This mod is a fork of it and keeps
+its identifier so existing saves carry over. Of its files, only the art below is included.
 
 ## Art
 
-The item uses the vanilla backpack sprite from the base game (`Content/Items/Tools/tools.png`),
-referenced in place; no image is included.
+The backpack art (`assets/backpackLK.png`, packaged as `Items/backpackLK.png`) is from the Steam
+Workshop mod **"Backpack"** (2451803481) by Steam user 76561198007223170. It is used unchanged, with
+credit, because this mod is a fork of that one. No license was stated, and it will be removed if the
+author asks. The MIT license in `LICENSE` covers the code, not this image.

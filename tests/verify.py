@@ -1,7 +1,8 @@
 """Check the built package against the installed game.
 
 The built divers_backpack must equal the vanilla backpack plus the planned changes in
-tools/build.py, and differ from it nowhere else.
+tools/build.py, and differ from it nowhere else. The package also carries the old mod's
+art, byte-identical to assets/backpackLK.png.
 
 Usage: python -I tests/verify.py "<Barotrauma install dir>" [built dir]
 (the built dir defaults to ./DiversBackpack)
@@ -24,8 +25,9 @@ EXPECTED_ITEM_ATTRS = {
     "identifier": "divers_backpack",
     "name": "Diver's Backpack",
     "waterproof": "true",
+    "scale": "0.45",
 }
-EXPECTED_CAPACITY = "14"
+EXPECTED_CAPACITY = "15"
 EXPECTED_STATVALUES = {"movementspeed": "-0.25", "propulsionspeed": "-0.25"}
 EXPECTED_CONTAINABLE_ITEMS = "smallitem,tool"
 EXPECTED_EXCLUDED = {
@@ -40,6 +42,17 @@ EXPECTED_PRICE = {"baseprice": "400", "minleveldifficulty": "65"}
 # The unlock gate: crafting consumes a vanilla backpack and needs mechanical 30.
 EXPECTED_SKILL = ("mechanical", "30")
 RECIPE_IDENTIFIERS = {"backpack", "aluminium", "rubber", "organicfiber"}
+# The old mod's art: every texture is this one packaged image, drawn from this rect.
+EXPECTED_ART_FILE = "Items/backpackLK.png"
+EXPECTED_TEXTURE = "%ModDir%/Items/backpackLK.png"
+EXPECTED_SOURCERECT = "0,7,74,143"
+EXPECTED_WEARABLE_ORIGIN = "1.3,0.6"
+EXPECTED_BODY = {"width": "65", "height": "135"}
+EXPECTED_WORN_VISIBILITY = {
+    "canbehiddenbyotherwearables": "false",
+    "canbehiddenbyitem": "deepdivinglarge",
+}
+ART_SOURCE = build.REPO_DIR / "assets" / "backpackLK.png"
 
 
 def canon(el: ET.Element) -> Canon:
@@ -79,11 +92,17 @@ def check_filelist(game_dir: Path, built_dir: Path, failures: list[str]) -> None
 
 
 def check_files(built_dir: Path, failures: list[str]) -> None:
-    """Check the package holds only filelist.xml and the item file (no art)."""
+    """Check the package holds exactly filelist.xml, the item file and the art."""
     files = sorted(p.relative_to(built_dir).as_posix() for p in built_dir.rglob("*"))
     files = [f for f in files if (built_dir / f).is_file()]
-    if files != sorted(["filelist.xml", build.ITEM_FILE]):
-        failures.append(f"package files {files}, expected filelist and item file")
+    want = sorted(["filelist.xml", build.ITEM_FILE, EXPECTED_ART_FILE])
+    if files != want:
+        failures.append(f"package files {files}, expected {want}")
+    art = built_dir / EXPECTED_ART_FILE
+    if not art.is_file() or not ART_SOURCE.is_file():
+        failures.append(f"art missing: {art} or {ART_SOURCE}")
+    elif art.read_bytes() != ART_SOURCE.read_bytes():
+        failures.append(f"{EXPECTED_ART_FILE} differs from {ART_SOURCE}")
 
 
 def built_item(built_dir: Path, failures: list[str]) -> ET.Element | None:
@@ -109,6 +128,32 @@ def check_spec_values(item: ET.Element, failures: list[str]) -> None:
     if capacity != EXPECTED_CAPACITY:
         failures.append(f"capacity={capacity!r}, expected {EXPECTED_CAPACITY}")
     wearable = build.children(item, "Wearable")
+    worn = [s for w in wearable for s in build.children(w, "sprite")]
+    drawn = build.children(item, "InventoryIcon") + build.children(item, "Sprite")
+    if len(worn) != 1 or len(drawn) != 2:
+        failures.append(f"expected one icon, sprite and worn sprite: {drawn + worn}")
+    for el in drawn + worn:
+        rect = build.get_attr(el, "sourcerect")
+        if rect != EXPECTED_SOURCERECT:
+            failures.append(f"<{el.tag} sourcerect={rect!r}>, expected the art's rect")
+    for el in worn:
+        origin = build.get_attr(el, "origin")
+        if origin != EXPECTED_WEARABLE_ORIGIN:
+            failures.append(f"worn sprite origin={origin!r}, expected 1.3,0.6")
+        # Worn over diving suits, hidden only under the large deep-diving suits.
+        visibility = {k: build.get_attr(el, k) for k in EXPECTED_WORN_VISIBILITY}
+        if visibility != EXPECTED_WORN_VISIBILITY:
+            failures.append(
+                f"worn sprite visibility {visibility}, expected {EXPECTED_WORN_VISIBILITY}"
+            )
+    bodies = build.children(item, "Body")
+    got_body = (
+        {k: build.get_attr(bodies[0], k) for k in EXPECTED_BODY}
+        if len(bodies) == 1
+        else None
+    )
+    if got_body != EXPECTED_BODY:
+        failures.append(f"Body {got_body}, expected {EXPECTED_BODY}")
     stats = {
         (build.get_attr(s, "stattype") or "").lower(): build.get_attr(s, "value")
         for w in wearable
@@ -169,10 +214,10 @@ def check_spec_values(item: ET.Element, failures: list[str]) -> None:
         failures.append(f"Price {got_price}, expected {EXPECTED_PRICE}")
     for el in item.iter():
         for key, value in el.attrib.items():
-            if key.lower() in {"texture", "file"} and not value.startswith("Content/"):
+            if key.lower() == "texture" and value != EXPECTED_TEXTURE:
+                failures.append(f"<{el.tag} {key}={value!r}>: must be the packaged art")
+            if key.lower() == "file" and not value.startswith("Content/"):
                 failures.append(f"<{el.tag} {key}={value!r}>: must be a base-game path")
-            if "backpacklk" in value.lower():
-                failures.append(f"<{el.tag} {key}={value!r}>: old mod art referenced")
 
 
 def main(game_dir: Path, built_dir: Path) -> int:

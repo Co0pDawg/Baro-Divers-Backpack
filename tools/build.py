@@ -3,6 +3,7 @@
 The Diver's Backpack is a new item (identifier divers_backpack), not an override. It is
 a deep copy of the current vanilla backpack with only the changes in CHANGES applied, so
 it keeps up with every game update: rebuild after an update and the rest stays vanilla.
+Its art is the original Workshop mod's backpackLK.png, copied from assets/ (CREDITS.md).
 
 Usage: python -I tools/build.py "<Barotrauma install dir>" [--out DIR]
 """
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import shutil
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator
 from pathlib import Path
@@ -20,7 +22,10 @@ MOD_NAME = "Diver's Backpack"
 MOD_VERSION = "2.0.0"
 VANILLA_ID = "backpack"
 ITEM_FILE = "Items/divers_backpack.xml"
+ART_FILE = "Items/backpackLK.png"  # packaged path of the art
 REPO_DIR = Path(__file__).resolve().parent.parent
+ART_SOURCE = REPO_DIR / "assets" / "backpackLK.png"
+ART_TEXTURE = f"%ModDir%/{ART_FILE}"
 
 # An element written out whole: (tag, attributes, children).
 Spec = tuple[str, dict[str, str], list["Spec"]]
@@ -34,6 +39,10 @@ class Changes(TypedDict):
     itemcontainer: dict[str, str]  # attributes on the one <ItemContainer>
     containable: dict[str, str]  # attributes on that container's one <Containable>
     wearable_statvalues: dict[str, str]  # <Wearable><StatValue stattype=key value=...>
+    icon: dict[str, str]  # attributes on the one <InventoryIcon>
+    sprite: dict[str, str]  # attributes on the one <Sprite>
+    wearable_sprite: dict[str, str]  # attributes on the one <Wearable><sprite>
+    body: dict[str, str]  # attributes on the one <Body>
 
 
 CHANGES: Changes = {
@@ -45,6 +54,7 @@ CHANGES: Changes = {
             "standard backpack and slows you down a little less."
         ),
         "waterproof": "true",
+        "scale": "0.45",
     },
     "replace": [
         (
@@ -96,7 +106,7 @@ CHANGES: Changes = {
             ],
         ),
     ],
-    "itemcontainer": {"capacity": "14"},
+    "itemcontainer": {"capacity": "15"},
     "containable": {
         "items": "smallitem,tool",
         "excludeditems": (
@@ -104,6 +114,15 @@ CHANGES: Changes = {
         ),
     },
     "wearable_statvalues": {"MovementSpeed": "-0.25", "PropulsionSpeed": "-0.25"},
+    # The old mod's rect 0,7,74,149 runs past the 150 px image, so it is clipped to it.
+    "icon": {"texture": ART_TEXTURE, "sourcerect": "0,7,74,143", "origin": "0.5,0.5"},
+    "sprite": {"texture": ART_TEXTURE, "sourcerect": "0,7,74,143", "origin": "0.5,0.6"},
+    "wearable_sprite": {
+        "texture": ART_TEXTURE,
+        "sourcerect": "0,7,74,143",
+        "origin": "1.3,0.6",
+    },
+    "body": {"width": "65", "height": "135"},
 }
 
 
@@ -189,26 +208,32 @@ def vanilla_backpack(game_dir: Path) -> ET.Element:
     return found[VANILLA_ID][1]
 
 
+def set_attrs(el: ET.Element, attrs: dict[str, str]) -> None:
+    """Set each attribute in place, keeping the element's other attributes."""
+    for name, value in attrs.items():
+        set_attr(el, name, value)
+
+
 def apply_changes(el: ET.Element) -> None:
     """Apply the planned changes to a copy of the vanilla backpack, in place.
 
     Raises:
         SystemExit: if vanilla no longer has the structure a change expects.
     """
-    for name, value in CHANGES["item"].items():
-        set_attr(el, name, value)
+    set_attrs(el, CHANGES["item"])
     for spec in CHANGES["replace"]:
         old = one_child(el, spec[0])
         index = list(el).index(old)
         el.remove(old)
         el.insert(index, make(spec))
     container = one_child(el, "ItemContainer")
-    for name, value in CHANGES["itemcontainer"].items():
-        set_attr(container, name, value)
-    containable = one_child(container, "Containable")
-    for name, value in CHANGES["containable"].items():
-        set_attr(containable, name, value)
+    set_attrs(container, CHANGES["itemcontainer"])
+    set_attrs(one_child(container, "Containable"), CHANGES["containable"])
+    set_attrs(one_child(el, "InventoryIcon"), CHANGES["icon"])
+    set_attrs(one_child(el, "Sprite"), CHANGES["sprite"])
+    set_attrs(one_child(el, "Body"), CHANGES["body"])
     wearable = one_child(el, "Wearable")
+    set_attrs(one_child(wearable, "sprite"), CHANGES["wearable_sprite"])
     for stattype, value in CHANGES["wearable_statvalues"].items():
         stats = [
             s
@@ -234,12 +259,19 @@ def write_xml(root: ET.Element, path: Path) -> None:
 
 
 def build(game_dir: Path, out_dir: Path) -> None:
-    """Write the package (filelist.xml and the item file) to out_dir."""
+    """Write the package (filelist.xml, the item file and the art) to out_dir.
+
+    Raises:
+        SystemExit: if the art is missing from assets/.
+    """
+    if not ART_SOURCE.is_file():
+        raise SystemExit(f"Missing art: {ART_SOURCE}")
     item = copy.deepcopy(vanilla_backpack(game_dir))
     apply_changes(item)
     items = ET.Element("Items")
     items.append(item)
     write_xml(items, out_dir / ITEM_FILE)
+    shutil.copyfile(ART_SOURCE, out_dir / ART_FILE)
 
     package = ET.Element(
         "contentpackage",

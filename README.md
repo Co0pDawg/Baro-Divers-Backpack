@@ -6,7 +6,7 @@ overridden.
 
 | | Diver's Backpack | Vanilla Backpack |
 |---|---|---|
-| Slots | 14, stacks of 32 | 12, stacks of 32 |
+| Slots | 15, stacks of 32 | 12, stacks of 32 |
 | Holds | small items; also lists the `tool` tag, but no bags (toolbelt, toolbox, bandolier, backpacks, other mobile containers) | small items (no toolbelt, toolbox, bandolier) |
 | Worn in the Bag slot | -25% movement and swimming speed | -30% |
 | Held in hands | 0.7 speed, as vanilla | 0.7 speed |
@@ -22,18 +22,20 @@ fit in both backpacks.
 Needing a vanilla Backpack to craft it puts the Diver's Backpack behind the Assistant talent
 Bag It Up, or a late-game Backpack purchase, with no talent changes.
 
-It uses the vanilla backpack sprite, so it shows on the back over normal diving suits and the
-PUCS and is hidden under the large deep-diving suits (the exosuits), as the vanilla backpack is.
+It uses the original Workshop mod's art (`assets/backpackLK.png`, see `CREDITS.md`) for its icon,
+world and worn sprite, with a body sized to it. Worn, it shows on the back over normal diving suits
+and the PUCS and is hidden under the large deep-diving suits (the exosuits), as the vanilla
+backpack is.
 
-Everything else (sprite, body, holdable, preferred containers, tags) is the current vanilla
-backpack. Works with or without the Home & Harbor DLC.
+Everything else (holdable, preferred containers, tags) is the current vanilla backpack. Works with
+or without the Home & Harbor DLC.
 
 ## Why it is generated
 
 The original Workshop mod was built for game 0.12 and drifted from the vanilla backpack with every
-update. This repo ships no item data. `tools/build.py` copies the installed game's current vanilla
-backpack and applies only the changes listed in its `CHANGES`, so after a game update you rebuild
-and the rest of the item is vanilla again.
+update. This repo ships no item data, only the original art. `tools/build.py` copies the installed
+game's current vanilla backpack and applies only the changes listed in its `CHANGES`, so after a
+game update you rebuild and the rest of the item is vanilla again.
 
 ## Build
 
@@ -43,8 +45,8 @@ Requires Python 3.10+.
 python -I tools/build.py "<Barotrauma install dir>"
 ```
 
-The package is written to `DiversBackpack/` (`--out DIR` to change it). Its `filelist.xml` takes
-the installed game's version.
+The package is written to `DiversBackpack/` (`--out DIR` to change it), with the art copied to
+`Items/backpackLK.png`. Its `filelist.xml` takes the installed game's version.
 
 ## Verify
 
@@ -54,7 +56,8 @@ python -I tests/verify.py "<Barotrauma install dir>"
 
 It compares the built item with the installed vanilla backpack and fails on any difference other
 than the planned changes. It also checks the filelist (game version, one item file) and that the
-package holds only `filelist.xml` and `Items/divers_backpack.xml`.
+package holds only `filelist.xml`, `Items/divers_backpack.xml` and `Items/backpackLK.png`, the last
+byte-identical to `assets/backpackLK.png`.
 
 ## Deploy
 
@@ -65,8 +68,8 @@ the Mods menu, and disable the old Workshop **Backpack** mod (2451803481). Both 
 ### Switching from the old Workshop mod
 
 The identifier stays `divers_backpack`, so backpacks in an existing save carry over. The old bag
-had 16 slots and accepted explosives. **Before switching, empty slots 15 and 16 and take any
-explosives out**, or those items may be lost.
+had 16 slots and accepted explosives. **Before switching, empty slot 16 and take any explosives
+out**, or those items may be lost.
 
 ## Credits
 
@@ -74,4 +77,5 @@ See `CREDITS.md`.
 
 ## License
 
-MIT, see `LICENSE`. The vanilla backpack data the build copies stays in the game install and is not part of this repo.
+MIT, see `LICENSE`. The license covers the code, not the backpack art (see `CREDITS.md`). The
+vanilla backpack data the build copies stays in the game install and is not part of this repo.
