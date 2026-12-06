@@ -18,8 +18,12 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import TypedDict
 
-MOD_NAME = "Diver's Backpack"
+MOD_NAME = "Diver's Backpack - H&H Updated"  # equals the Workshop title
+MOD_ALTNAMES = "Backpack,Diver's Backpack"  # earlier names, for local copies
 MOD_VERSION = "2.0.0"
+# The Workshop item id, pasted here after the first publish (docs/workshop/PUBLISHING.md).
+# Empty until then: the filelist gets no steamworkshopid attribute.
+STEAM_WORKSHOP_ID = ""
 VANILLA_ID = "backpack"
 ITEM_FILE = "Items/divers_backpack.xml"
 ART_FILE = "Items/backpackLK.png"  # packaged path of the art
@@ -273,15 +277,16 @@ def build(game_dir: Path, out_dir: Path) -> None:
     write_xml(items, out_dir / ITEM_FILE)
     shutil.copyfile(ART_SOURCE, out_dir / ART_FILE)
 
-    package = ET.Element(
-        "contentpackage",
-        {
-            "name": MOD_NAME,
-            "modversion": MOD_VERSION,
-            "corepackage": "false",
-            "gameversion": game_version(game_dir),
-        },
-    )
+    header = {
+        "name": MOD_NAME,
+        "altnames": MOD_ALTNAMES,
+        "modversion": MOD_VERSION,
+        "corepackage": "false",
+        "gameversion": game_version(game_dir),
+    }
+    if STEAM_WORKSHOP_ID:
+        header["steamworkshopid"] = STEAM_WORKSHOP_ID
+    package = ET.Element("contentpackage", header)
     ET.SubElement(package, "Item", {"file": f"%ModDir%/{ITEM_FILE}"})
     write_xml(package, out_dir / "filelist.xml")
     print(f"Wrote {CHANGES['item']['identifier']} to {out_dir}")
