@@ -21,6 +21,8 @@ import build
 Canon = tuple[str, list[tuple[str, str]], list["Canon"]]
 
 # The spec's values, stated apart from build.CHANGES so a wrong CHANGES still fails.
+EXPECTED_NAME = "Diver's Backpack - H&H Updated"
+EXPECTED_ALTNAMES = "Backpack,Diver's Backpack"
 EXPECTED_ITEM_ATTRS = {
     "identifier": "divers_backpack",
     "name": "Diver's Backpack",
@@ -75,14 +77,21 @@ def first_difference(a: Canon, b: Canon, path: str = "") -> str:
 
 
 def check_filelist(game_dir: Path, built_dir: Path, failures: list[str]) -> None:
-    """Check the content package header and its one item file entry."""
+    """Check the content package header and its one item file entry.
+
+    The header holds the name, altnames, version, game version and, only once
+    build.STEAM_WORKSHOP_ID is set, the steamworkshopid.
+    """
     filelist = ET.parse(built_dir / "filelist.xml").getroot()
     want = {
-        "name": build.MOD_NAME,
+        "name": EXPECTED_NAME,
+        "altnames": EXPECTED_ALTNAMES,
         "modversion": build.MOD_VERSION,
         "corepackage": "false",
         "gameversion": build.game_version(game_dir),
     }
+    if build.STEAM_WORKSHOP_ID:
+        want["steamworkshopid"] = build.STEAM_WORKSHOP_ID
     got = {k.lower(): v for k, v in filelist.attrib.items()}
     if filelist.tag != "contentpackage" or got != want:
         failures.append(f"filelist header {filelist.tag} {got} != {want}")
