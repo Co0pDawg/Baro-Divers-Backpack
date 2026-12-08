@@ -23,7 +23,7 @@ MOD_ALTNAMES = "Backpack,Diver's Backpack"  # earlier names, for local copies
 MOD_VERSION = "2.0.0"
 # The Workshop item id, pasted here after the first publish (docs/workshop/PUBLISHING.md).
 # Empty until then: the filelist gets no steamworkshopid attribute.
-STEAM_WORKSHOP_ID = ""
+STEAM_WORKSHOP_ID = "3852991110"
 VANILLA_ID = "backpack"
 ITEM_FILE = "Items/divers_backpack.xml"
 ART_FILE = "Items/backpackLK.png"  # packaged path of the art
