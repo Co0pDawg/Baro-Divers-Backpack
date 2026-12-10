@@ -9,31 +9,72 @@ A Barotrauma mod that adds the **Diver's Backpack** (`divers_backpack`), a modes
 vanilla Backpack for the current game. It is a separate item: the vanilla `backpack` is never
 overridden.
 
-| | Diver's Backpack | Vanilla Backpack |
-|---|---|---|
-| Slots | 15, stacks of 32 | 12, stacks of 32 |
-| Holds | small items; also lists the `tool` tag, but no bags (toolbelt, toolbox, bandolier, backpacks, other mobile containers) | small items (no toolbelt, toolbox, bandolier) |
-| Worn in the Bag slot | -25% movement and swimming speed | -30% |
-| Held in hands | 0.7 speed, as vanilla | 0.7 speed |
-| Waterproof | yes | no |
-| Fabricate (fabricator) | 30 s: 1 Backpack + 2 aluminium + 2 rubber, mechanical 30, no recipe needed | 20 s: 5 organic fiber, needs the Bag It Up recipe |
-| Deconstruct | 1 aluminium, 1 rubber, 2 organic fiber (no backpack back) | 3 organic fiber |
-| Shops | base price 400 from level difficulty 65, at outposts, mines and engineering stores | 200 from level difficulty 50 |
+## How it works
 
-In game 1.15.34.1 the `tool` tag admits nothing new: every tool-tagged item that is not a small
-item is a bag, and bags are excluded. Ordinary tools (wrench, welding tool) are small items and
-fit in both backpacks.
+**The Diver's Backpack** is a bigger, lighter version of the vanilla Backpack. You wear it in your
+bag slot, like the vanilla one.
 
-Needing a vanilla Backpack to craft it puts the Diver's Backpack behind the Assistant talent
-Bag It Up, or a late-game Backpack purchase, with no talent changes.
+- **Storage:** 15 slots, each holding a stack of up to 32. It takes small items: ores, tools,
+  oxygen and fuel tanks, flares and so on. Bags don't fit inside it: no toolbelts, toolboxes, bandoliers or other
+  backpacks.
+- **Worn:** you walk and swim 25% slower while it's on your back.
+- **Waterproof:** it keeps its contents dry.
+- **On your back:** it shows over normal diving suits and the PUCS. The Exosuit (and the clown's
+  exosuit) hides it.
+- **DLC:** Home & Harbor is not needed.
 
-It uses the original Workshop mod's art (`assets/backpackLK.png`, see `CREDITS.md`) for its icon,
-world and worn sprite, with a body sized to it. Worn, it shows on the back over normal diving suits
-and the PUCS and is hidden under the large deep-diving suits (the exosuits), as the vanilla
-backpack is.
+**Getting one**
 
-Everything else (holdable, preferred containers, tags) is the current vanilla backpack. Works with
-or without the Home & Harbor DLC.
+- **Craft it** at a Fabricator in 30 seconds from 1 Backpack, 2 Aluminum and 2 Rubber. You need
+  Mechanical Engineering 30. No recipe or talent is needed for this step.
+- You need a vanilla Backpack first. An Assistant with the **Bag It Up** talent can fabricate one,
+  or you can buy one in a shop from level difficulty 50.
+- **Buy it** from level difficulty 65, at a base price of 400: at outposts, at mining stores
+  (1.25× price) and at engineering stores (0.9× price).
+- **Deconstruct it** for 1 Aluminum, 1 Rubber and 2 Organic Fiber. You don't get the Backpack back.
+
+**Carrying it and filling it**
+
+- Double-click the backpack on your back to move it into your hands. If your hands are full, the
+  game first stows what you're holding; if it can't, nothing moves and nothing drops.
+- While you hold it, you move at 0.7× speed and swim 30% slower, as with the vanilla Backpack.
+- While you hold it, double-click items in an open cabinet or crate to drop them straight into it.
+- Put it back on your back when you're done.
+
+**Switching from the original Backpack mod**
+
+The item keeps the original mod's id, so backpacks in your saves carry over. The original had 16
+slots and took explosives. **Before you switch, empty slot 16 and take out any explosives**, or
+those items may be lost. Don't enable both mods: they define the same item.
+
+## Changes and balance
+
+Compared with the vanilla Backpack in Barotrauma 1.15.38.1, and with
+[DJ EBAN's original Backpack](https://steamcommunity.com/sharedfiles/filedetails/?id=2451803481)
+(built for game 0.12).
+
+| Stat | Vanilla Backpack | Original Backpack | This mod | Why |
+|---|---|---|---|---|
+| Slots | 12 | 16 | 15 | More room than vanilla. 15 fills the inventory grid's top row. |
+| Stack size | 32 | not set | 32 | Same as vanilla. |
+| Holds | small items | small items, explosives, tools, ore | small items (no bags) | Same as vanilla. Ores and ordinary tools are already small items. |
+| Speed while worn | −30% walking and swimming | −5% (old speed effect) | −25% walking and swimming | A little lighter than vanilla, not the original's near-free −5%. |
+| Speed while held | 0.7× speed, −30% swimming | can't be held | 0.7× speed, −30% swimming | Same as vanilla. |
+| Waterproof | no | yes | yes | Kept from the original: it's a diving backpack. |
+| Fireproof | yes | no | yes | Same as vanilla. |
+| Crafting | Fabricator, 20 s: 5 Organic Fiber; needs the Bag It Up recipe | Fabricator, 10 s: Aluminum, Toolbox, Organic Fiber; Mechanical Engineering 20 | Fabricator, 30 s: Backpack, 2 Aluminum, 2 Rubber; Mechanical Engineering 30 | It's an upgrade, so it uses up a vanilla Backpack. That puts it after Bag It Up or a late-game purchase. |
+| Deconstruct | 3 Organic Fiber | Aluminum, Toolbox, Organic Fiber (everything back) | 1 Aluminum, 1 Rubber, 2 Organic Fiber | Gives back less than it costs, so crafting and deconstructing it never makes a profit. |
+| Shop | 200, from difficulty 50 | 390, in an old price format | 400, from difficulty 65 | Later and more expensive than vanilla. |
+| Loot spawns | none set | diving cabinets 50%, crew cabinets 20%, wreck storage 6% | none set | Same as vanilla. You get it by upgrading, not by finding it. |
+| Look | vanilla backpack sprite | original art | original art | Kept from the original, with credit. |
+| Hidden under | Exosuits | every diving suit | Exosuits | Same as vanilla: a diving backpack should show on a diving suit. |
+
+Everything not in this table (how it's held, where it's stored, tags) is copied from the
+current vanilla Backpack each time the mod is built.
+
+<sub>Source: `tools/build.py` (the changes), the built `DiversBackpack/Items/divers_backpack.xml`,
+the original mod on branch `upstream` (`DiversBackpack/items/backpack.xml`), and the game's
+`Content/Items/Tools/tools.xml` and `Content/Talents/Assistant/TalentsAssistant.xml`.</sub>
 
 ## Why it is generated
 
