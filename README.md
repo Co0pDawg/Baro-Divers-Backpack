@@ -80,3 +80,5 @@ python -I tests/verify.py "<Barotrauma install dir>"
 
 MIT, see `LICENSE`. The license covers the code, not the backpack art (see `CREDITS.md`). The
 vanilla backpack data the build copies stays in the game install and is not part of this repo.
+
+<sub>🤖 Generated with [Claude Code](https://claude.com/claude-code), built with [Orc-istration](https://github.com/Co0pDawg/Orc-istration) 🧌 in [Orca ADE](https://github.com/stablyai/orca) 🐋</sub>
